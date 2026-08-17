@@ -67,8 +67,9 @@ int gra_init(int width, int height, int flags, char *windowtitle, unsigned char 
   /* set the scaling method */
   SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
 
-  /* set the logical screen size */
-  SDL_RenderSetLogicalSize(renderer, width, height);
+  /* keep the logical coordinate system at the game's native 640x480,
+   * regardless of the physical window size */
+  SDL_RenderSetLogicalSize(renderer, 640, 480);
 
   SDL_ShowCursor(SDL_DISABLE);               /* Hide the mouse cursor */
   return(0);
@@ -117,14 +118,14 @@ void gra_drawpartsprite(struct gra_sprite *sprite, int srcx, int srcy, int srcwi
 void gra_drawsprite_alpha(struct gra_sprite *sprite, int x, int y, int alpha) {
   static SDL_Rect rect;
   rect.x = x * SCALE;
-  alpha = alpha; /* TODO */
   rect.y = y * SCALE;
   rect.w = sprite->w * SCALE;
   rect.h = sprite->h * SCALE;
-  /* if (alpha < 255) SDL_SetAlpha(sprite->ptr, SDL_SRCALPHA, alpha); TODO */
-  /* SDL_BlitSurface(sprite->ptr, NULL, screen, &rect); */
+  SDL_SetTextureBlendMode(sprite->ptr, SDL_BLENDMODE_BLEND);
+  SDL_SetTextureAlphaMod(sprite->ptr, (Uint8)alpha);
   SDL_RenderCopy(renderer, sprite->ptr, NULL, &rect);
-  /* if (alpha < 255) SDL_SetAlpha(sprite->ptr, SDL_SRCALPHA, 255); TODO */
+  SDL_SetTextureBlendMode(sprite->ptr, SDL_BLENDMODE_NONE);
+  SDL_SetTextureAlphaMod(sprite->ptr, 255);
 }
 
 

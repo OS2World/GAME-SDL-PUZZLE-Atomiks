@@ -35,6 +35,9 @@ static enum atomiks_keys sdlkey2atomiks(int sdlkey) {
     case SDLK_END:
     case SDLK_KP_1:
       return(atomiks_end);
+    case SDLK_x:
+      if (SDL_GetModState() & KMOD_CTRL) return(atomiks_quit);
+      return(atomiks_unknown);
     case SDLK_ESCAPE:
       return(atomiks_esc);
     case SDLK_LALT: /* ALT presses shall be ignored */
