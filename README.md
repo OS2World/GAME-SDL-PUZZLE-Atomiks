@@ -2,6 +2,8 @@
 
 Atomiks is a faithful remake of, and a tribute to, Atomix — a classic puzzle game where you slide atoms around a playfield to assemble a target molecule before time runs out.
 
+![Atomiks ScreenShot](/doc/Atomiks.png)
+
 ## Version
 
 **1.0.4.1-2** — ArcaOS/OS2 SDL2 port
