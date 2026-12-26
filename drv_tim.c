@@ -3,7 +3,11 @@
  * Copyright (C) Mateusz Viste 2014, 2015
  */
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "drv_tim.h" /* include self for control */
 

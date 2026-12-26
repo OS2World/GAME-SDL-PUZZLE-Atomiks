@@ -1,23 +1,27 @@
 #
 # makefile.os2 - ArcaOS/OS2 build for Atomiks
-# Requires: GCC 9.2 (EMX/InnoTekLIBC), SDL2, SDL2_mixer
+# Requires: GCC 9.2 (EMX/InnoTekLIBC), SDL3, SDL3_mixer (see SDL3DIR)
 # Set EMXOMFLD_TYPE=WLINK, EMXOMFLD_LINKER=wl.exe, EMXOMFLD_PRELINK=0
 # before invoking (compile.cmd does this automatically).
 #
 
 CC      = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
 VERSION = 1.0.4.1
 
-SRCS = atomiks.c atomcore.c cfg.c drv_gra.c drv_inp.c drv_snd.c drv_tim.c gz.c
+SRCS = atomiks.c atomcore.c cfg.c drv_gra.c drv_inp.c drv_snd.c drv_tim.c gz.c sdl3_mixer_compat.c
 OBJS = $(SRCS:.c=.o)
 
-SDL2_CFLAGS = $(shell sdl2-config --cflags 2>/dev/null || echo -IC:/usr/include/SDL2 -D_REENTRANT)
-SDL2_LIBS   = $(shell sdl2-config --libs   2>/dev/null || echo -LC:/usr/lib -lSDL2)
+SDL3_CFLAGS = -mstackrealign -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include
+SDL3_LIBS   = $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a
 
-CFLAGS  = -O2 -Wall -Wextra -pedantic -Wno-long-long $(SDL2_CFLAGS)
-LDFLAGS = $(SDL2_LIBS) -lSDL2_mixer -Zhigh-mem -Zmap
+CFLAGS  = -O2 -Wall -Wextra -pedantic -Wno-long-long $(SDL3_CFLAGS)
+LDFLAGS = $(SDL3_LIBS) -Zhigh-mem -Zmap
 
-all: levels.h atomiks.exe
+all: levels.h atomiks.exe dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3mix.dll .
 
 atomiks.exe: $(OBJS) atomiks.def
 	$(CC) $(OBJS) atomiks.def $(LDFLAGS) -o $@

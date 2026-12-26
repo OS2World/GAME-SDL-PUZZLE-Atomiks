@@ -5,7 +5,7 @@
 
 #include <stdio.h>    /* puts(), printf() */
 #include <stdlib.h>   /* malloc(), free() */
-#include <SDL2/SDL_mixer.h>
+#include "sdl3_mixer_compat.h"
 
 #include "drv_snd.h"  /* include self for control */
 
@@ -23,7 +23,7 @@ int snd_init(void) {
   if ((Mix_Init(MIX_INIT_MOD) & MIX_INIT_MOD) == 0) {
     puts(Mix_GetError());
   }
-  if (Mix_OpenAudio(44100, AUDIO_S16SYS, 1, 2048) != 0) {
+  if (Mix_OpenAudio(44100, SDL_AUDIO_S16, 1, 2048) != 0) {
     puts(Mix_GetError());
     return(-1);
   }
@@ -34,12 +34,12 @@ int snd_init(void) {
 /* loads a WAVE file from memory. returns a pointer to the allocated struct. */
 struct snd_wav *snd_loadwav(unsigned char *memptr, long memlen) {
   struct snd_wav *res;
-  SDL_RWops *rwop;
+  SDL_IOStream *rwop;
   res = malloc(sizeof(struct snd_wav));
   if (res == NULL) return(NULL);
-  rwop = SDL_RWFromMem(memptr, memlen);
+  rwop = SDL_IOFromMem(memptr, memlen);
   res->ptr = Mix_LoadWAV_RW(rwop, 0);
-  SDL_FreeRW(rwop);
+  SDL_CloseIO(rwop);
   return(res);
 }
 
@@ -47,12 +47,12 @@ struct snd_wav *snd_loadwav(unsigned char *memptr, long memlen) {
 /* loads a MODule file from memory. returns a pointer to the allocated struct. */
 struct snd_mod *snd_loadmod(unsigned char *memptr, long memlen) {
   struct snd_mod *res;
-  SDL_RWops *rwop;
+  SDL_IOStream *rwop;
   res = malloc(sizeof(struct snd_mod));
   if (res == NULL) return(NULL);
-  rwop = SDL_RWFromMem(memptr, memlen);
+  rwop = SDL_IOFromMem(memptr, memlen);
   res->ptr = Mix_LoadMUS_RW(rwop, 0);
-  SDL_FreeRW(rwop);
+  SDL_CloseIO(rwop);
   return(res);
 }
 

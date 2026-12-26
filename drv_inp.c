@@ -4,7 +4,11 @@
  */
 
 #include <time.h>
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "drv_tim.h"
 #include "drv_inp.h"  /* include self for control */
@@ -27,7 +31,7 @@ static enum atomiks_keys sdlkey2atomiks(int sdlkey) {
     case SDLK_RETURN:
     case SDLK_KP_5:
     case SDLK_KP_ENTER:
-      if (SDL_GetModState() & KMOD_ALT) return(atomiks_fullscreen);
+      if (SDL_GetModState() & SDL_KMOD_ALT) return(atomiks_fullscreen);
       return(atomiks_enter);
     case SDLK_HOME:
     case SDLK_KP_7:
@@ -35,8 +39,8 @@ static enum atomiks_keys sdlkey2atomiks(int sdlkey) {
     case SDLK_END:
     case SDLK_KP_1:
       return(atomiks_end);
-    case SDLK_x:
-      if (SDL_GetModState() & KMOD_CTRL) return(atomiks_quit);
+    case SDLK_X:
+      if (SDL_GetModState() & SDL_KMOD_CTRL) return(atomiks_quit);
       return(atomiks_unknown);
     case SDLK_ESCAPE:
       return(atomiks_esc);
@@ -70,16 +74,14 @@ enum atomiks_keys inp_waitkey(int timeout) {
       evres = SDL_PollEvent(&event);
     }
     if (evres != 0) {
-      if (event.type == SDL_QUIT) {
+      if (event.type == SDL_EVENT_QUIT) {
           return(atomiks_quit);
-        } else if (event.type == SDL_KEYDOWN) {
-          return(sdlkey2atomiks(event.key.keysym.sym));
-        } else if (event.type == SDL_WINDOWEVENT) { /* might be an indicator of lost/gained focus */
-          if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) { /* lost focus */
-              return(atomiks_lostfocus);
-            } else if (event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) { /* gained focus */
-              return(atomiks_gotfocus);
-          }
+        } else if (event.type == SDL_EVENT_KEY_DOWN) {
+          return(sdlkey2atomiks(event.key.key));
+        } else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) { /* lost focus */
+          return(atomiks_lostfocus);
+        } else if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED) { /* gained focus */
+          return(atomiks_gotfocus);
       }
     }
     if (timeout < 0) return(atomiks_none);
