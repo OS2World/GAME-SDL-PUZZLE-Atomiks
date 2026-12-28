@@ -90,9 +90,8 @@ void gra_clear(void) {
 
 
 void gra_switchfullscreen(void) {
-  static int fullscreenflag = 0;
-  fullscreenflag ^= 1;
-  if (fullscreenflag != 0) {
+  /* ask the window: a remembered flag can get out of step with it */
+  if (!(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN)) {
       SDL_SetWindowFullscreen(window, true);
     } else {
       SDL_SetWindowFullscreen(window, false);
